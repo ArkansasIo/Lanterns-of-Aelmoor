@@ -1338,6 +1338,21 @@ export class RoamingState extends BaseState {
 
     override render(ctx: CanvasRenderingContext2D) {
 
+        if (this.game.world3d) {
+            // the 3D world draws the map, hero, NPCs, sky and weather; keep the HUD and windows
+            this.game.drawMap(ctx);
+            if (typeof this.game.multiplayer === 'object' && (this.game.story as unknown)) {
+                this.game.multiplayer.tick(typeof performance === 'undefined' ? 0 : performance.now());
+            }
+        } else {
+            this.renderWorld(ctx);
+        }
+        this.renderWindows(ctx);
+    }
+
+    /** The 2D map with its chests, party, NPCs, sky and weather. */
+    private renderWorld(ctx: CanvasRenderingContext2D) {
+
         if (this.game.getMap().propertiesByName.get('requiresTorch')) {
             this.game.clearScreen('#000000');
             ctx.save();
@@ -1395,6 +1410,10 @@ export class RoamingState extends BaseState {
         }
 
         this.renderSkyAndWeather(ctx);
+    }
+
+    /** The HUD, menus, text and banners over the world. */
+    private renderWindows(ctx: CanvasRenderingContext2D) {
         if (typeof this.game.ui === 'object' && this.substate === 'ROAMING') {
             this.game.ui.renderHud(ctx);
         }

@@ -24,6 +24,8 @@ export default defineConfig(({ mode }) => ({
         ARKLIGHT_BUILD_NUMBER: JSON.stringify(git('rev-list --count HEAD', '0')),
         ARKLIGHT_BUILD_DATE: JSON.stringify(`${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`),
         ARKLIGHT_BUILD_MODE: JSON.stringify(mode),
+        // true only in the single-file build of the 3D explorer (tools/world3d/build-standalone.mjs)
+        W3D_STANDALONE: 'false',
     },
     // Relative base so the build works when served from a sub-path,
     // e.g. https://<user>.github.io/Go-quest-/ on GitHub Pages.

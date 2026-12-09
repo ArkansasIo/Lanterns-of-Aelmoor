@@ -153,6 +153,8 @@ export class DwGame extends Game {
     private randomEncounters = true;
     private torch = false;
     inside = false;
+    /** Set while the 3D world (src/world3d) draws the map, hero and NPCs; the 2D map layer stays transparent. */
+    world3d = false;
     npcsPaused = false;
     private cameraDx = 0;
     private cameraDy = 0;
@@ -1277,6 +1279,18 @@ export class DwGame extends Game {
     }
 
     drawMap(ctx: CanvasRenderingContext2D) {
+        if (this.world3d) {
+            ctx.clearRect(0, 0, this.getWidth(), this.getHeight());
+            // during a fade (drawn at partial alpha) darken the 3D world underneath as well
+            if (ctx.globalAlpha < 1) {
+                const alpha = ctx.globalAlpha;
+                ctx.globalAlpha = 1 - alpha;
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, this.getWidth(), this.getHeight());
+                ctx.globalAlpha = alpha;
+            }
+            return;
+        }
         const hero: Hero = this.hero;
         const centerCol: number = hero.mapCol;
         const centerRow: number = hero.mapRow;

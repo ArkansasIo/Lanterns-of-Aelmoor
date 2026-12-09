@@ -22,6 +22,8 @@ await build({
     logLevel: 'warn',
     base: './',
     publicDir: false,
+    define: { W3D_STANDALONE: 'true' },
+    resolve: { alias: { '@': resolve(root, 'src') } },
     build: {
         outDir: tmp,
         emptyOutDir: true,

@@ -69,6 +69,19 @@
       .w3d-abtn { position: absolute; right: 24px; bottom: 80px; width: 64px; height: 64px; border-radius: 50%; pointer-events: auto; color: #ffd27a; }
       .w3d-touchscreen .w3d-help { display: none; }
       .w3d-touchscreen .w3d-toolbar { bottom: auto; top: 210px; flex-direction: column; }
+      /* playing the real game: its canvas sits over the 3D view, transparent while roaming */
+      #w3d-frame { display: none; }
+      html.w3d-play body { margin: 0; overflow: hidden; background: #05070c; }
+      html.w3d-play #w3d-frame { display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center;
+         padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; z-index: 2; }
+      html.w3d-play #parent { background: transparent; overflow: visible; pointer-events: auto; }
+      html.w3d-play #parent canvas { width: min(100vw, 150vh); max-width: none; height: auto; aspect-ratio: 3 / 2; }
+      html.w3d-play.touch-controls-on #parent canvas, html.w3d-play body.touch-controls-on #parent canvas { width: min(100vw, calc((100vh - 190px) * 1.5)); }
+      .w3d-playbar { position: fixed; right: 6px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 5px; opacity: .8; }
+      .w3d-playbar:hover { opacity: 1; }
+      .w3d-playbar.hidden { display: none; }
+      .w3d-playbar .w3d-btn { font-family: Aelmoor, ui-monospace, monospace; width: 34px; height: 30px; padding: 0; font-size: 12px; }
+      .w3d-btn:disabled { opacity: .4; cursor: default; }
       @media (max-width: 640px) {
          .w3d-minimap { width: 120px; height: 120px; }
          .w3d-place { min-width: 0; max-width: 46vw; }
@@ -77,10 +90,11 @@
          .w3d-touchscreen .w3d-toolbar { top: 150px; }
       }
    </style>
-   <script type="module" src="src/world3d/main.ts"></script>
+   <script type="module" src="src/world3d/index.ts"></script>
 </head>
 <body>
    <div id="w3d"></div>
+   <div class="game-frame" id="w3d-frame"><div id="parent"></div></div>
    <div id="w3d-loading">
       <div class="lamp"></div>
       <div class="t1">LANTERNS OF AELMOOR</div>

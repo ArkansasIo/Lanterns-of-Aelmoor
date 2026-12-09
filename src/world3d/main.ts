@@ -3,14 +3,12 @@
  * it leads to, rebuilt in three.js from the game's own maps, tiles and character sprites.
  */
 import * as THREE from 'three';
-import { Actor, DIR_RC, NPC_ROWS, Sheet } from './actors';
-import { hasMusic, keyed, loadFont, loadImage, loadWorld } from './assets';
-import { BIOME_TINT, Lighting, Particles, dungeonLighting, glowTexture, lightingAt, weatherFor } from './atmosphere';
-import { chestParts } from './models';
-import { MapScene, SharedResources, buildMapScene } from './mapScene';
-import { tileColors } from './tiles';
+import { Actor, DIR_RC, NPC_ROWS } from './actors';
+import { hasMusic, loadFont, loadImage, loadWorld } from './assets';
+import { MapScene, buildMapScene } from './mapScene';
+import { createStage, worldInfo } from './stage';
 import { Place, Ui } from './ui';
-import { MapDef, NpcDef, ZoneDef } from './types';
+import { MapDef, NpcDef } from './types';
 
 const HALF_PI = Math.PI / 2;
 
@@ -56,7 +54,7 @@ const musicFor = (def: MapDef, region: string | undefined): string => {
     return 'dungeon';
 };
 
-const start = async(): Promise<void> => {
+export const startExplore = async(): Promise<void> => {
     const app = document.getElementById('w3d')!;
     const loading = document.getElementById('w3d-loading');
     const [ world, atlasImg, npcImg, heroImg ] = await Promise.all([
@@ -64,111 +62,14 @@ const start = async(): Promise<void> => {
     ]);
 
     // ------------------------------------------------------------------ renderer and shared art
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    const lowPower = matchMedia('(pointer: coarse)').matches;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.5 : 2));
-    renderer.setSize(innerWidth, innerHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    app.prepend(renderer.domElement);
-
-    const pixelTexture = (src: TexImageSource): THREE.Texture => {
-        const t = new THREE.Texture(src);
-        t.magFilter = THREE.NearestFilter;
-        t.minFilter = THREE.NearestFilter;
-        t.generateMipmaps = false;
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.needsUpdate = true;
-        return t;
-    };
-    const atlas = pixelTexture(atlasImg);
-    const timeUniform = { value: 0 };
-    const material = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true });
-    // Anything standing between the camera and the hero (mountains, walls, trees) dithers away.
-    const seeThrough = { uHero: { value: new THREE.Vector3() }, uCam: { value: new THREE.Vector3() }, uCut: { value: 1 } };
-    material.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, seeThrough);
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
-            .replace('#include <project_vertex>', '#include <project_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-        shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;\nuniform vec3 uHero;\nuniform vec3 uCam;\nuniform float uCut;')
-            .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-                if (uCut > 0.5 && vW.y > uHero.y - 0.35) {
-                    vec3 toHero = uHero - uCam;
-                    float len = length(toHero);
-                    vec3 dirH = toHero / len;
-                    float t = dot(vW - uCam, dirH);
-                    if (t < len - 0.02) {
-                        float d = length(vW - (uCam + dirH * t));
-                        float r = max(0.2, 1.35 * t / len);
-                        if (d < r && (d < r * 0.65 || mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0)) discard;
-                    }
-                }`);
-    };
-    const waterMaterial = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true, emissive: 0x0a1a3a });
-    waterMaterial.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = timeUniform;
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y += sin(uTime * 1.6 + position.x * 1.9 + position.z * 1.3) * 0.03;');
-    };
-    const lavaMaterial = new THREE.MeshBasicMaterial({ map: atlas, vertexColors: true, color: 0xffc0a0 });
-    const glowTex = glowTexture();
-    const res: SharedResources = { atlas, material, waterMaterial, lavaMaterial, glowTexture: glowTex, tileColors: tileColors(atlasImg) };
-    const npcSheet: Sheet = { texture: pixelTexture(keyed(npcImg)), width: npcImg.width, height: npcImg.height };
-    const heroSheet: Sheet = { texture: pixelTexture(keyed(heroImg)), width: heroImg.width, height: heroImg.height };
-    const chestModel = chestParts();
-    const chestBaseGeo = chestModel.base.build();
-    const chestLidGeo = chestModel.lid.build();
-
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x000000, 20, 70);
-    const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 800);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x404060, 1);
-    const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048);
-    Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 120 });
-    sun.shadow.bias = -0.0008;
-    sun.shadow.normalBias = 0.02;
-    const lantern = new THREE.PointLight(0xffb060, 0, 10, 1.4);
-    scene.add(hemi, sun, sun.target, lantern);
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-HALF_PI), new THREE.MeshLambertMaterial({ color: 0x0f2350 }));
-    ocean.position.y = -0.3;
-    scene.add(ocean);
-    const particles = new Particles(glowTex);
-    scene.add(particles.points);
+    const stage = createStage(app, atlasImg, npcImg, heroImg);
+    const { renderer, camera, scene, res, npcSheet, heroSheet, chestBaseGeo, chestLidGeo, material } = stage;
 
     const ui = new Ui(app);
     if (!hasMusic()) ui.hideButton('music');
 
     // ------------------------------------------------------------------ world lookups
-    const regionName = (id: string) => world.regions.find((r) => r.id === id);
-    const zoneCache = new Map<number, ZoneDef>();
-    const zoneAt = (row: number, col: number): ZoneDef => {
-        const key = row * 1000 + col;
-        const hit = zoneCache.get(key);
-        if (hit) return hit;
-        let best = world.zones[0];
-        let bestD = Infinity;
-        for (const z of world.zones) {
-            const d = (z.row - row) ** 2 + (z.col - col) ** 2;
-            if (d < bestD) {
-                bestD = d;
-                best = z;
-            }
-        }
-        zoneCache.set(key, best);
-        return best;
-    };
-    const originOf = (mapName: string): { name: string; region: string; row: number; col: number } | undefined => {
-        const base = mapName.replace(/_f\d+$/, '_f1');
-        const lm = world.landmarks.find((l) => l.map === mapName || l.map === base);
-        if (lm) return lm;
-        const site = world.sites.find((s) => s.map === mapName || s.map === base);
-        if (site) return site;
-        const dungeonPrefix = /^(.*Dungeon)\d+$/.exec(mapName)?.[1];
-        return dungeonPrefix ? world.landmarks.find((l) => l.map.startsWith(dungeonPrefix)) : undefined;
-    };
+    const { regionOf: regionName, zoneAt, originOf } = worldInfo(world);
 
     const places: Place[] = [];
     for (const lm of world.landmarks) {
@@ -311,7 +212,7 @@ const start = async(): Promise<void> => {
         hero.place(row, col, 0);
         const spot = clearSpot(row, col);
         hero.place(spot.row, spot.col, ms.standH[spot.row * def.width + spot.col] ?? 0);
-        ocean.visible = ms.overworld;
+        stage.snap();
         hero.root.scale.setScalar(ms.overworld ? 0.88 : 1);
         const origin = originOf(name);
         const region = ms.overworld ? zoneAt(hero.row, hero.col).region : origin?.region;
@@ -551,11 +452,6 @@ const start = async(): Promise<void> => {
         e.preventDefault();
         dist = Math.min(mapMode ? 260 : 60, Math.max(6, dist * (1 + Math.sign(e.deltaY) * 0.12)));
     }, { passive: false });
-    addEventListener('resize', () => {
-        renderer.setSize(innerWidth, innerHeight);
-        camera.aspect = innerWidth / innerHeight;
-        camera.updateProjectionMatrix();
-    });
 
     // ------------------------------------------------------------------ start position
     // Start on the road between Lanternhold Keep and Elderwood Village, where the story begins.
@@ -592,16 +488,12 @@ const start = async(): Promise<void> => {
     // ------------------------------------------------------------------ loop
     const clock = new THREE.Clock();
     let elapsed = 0;
-    let lighting: Lighting = lightingAt(worldTime);
-    const camTarget = new THREE.Vector3();
-    const tint = new THREE.Color();
     let frameCount = 0;
 
     const tick = () => {
         const dt = Math.min(0.05, clock.getDelta());
         elapsed += dt;
         frameCount++;
-        timeUniform.value = elapsed;
         if (!params.has('time')) worldTime += dt / 600;
         if (!current) return;
         const def = current.def;
@@ -652,72 +544,11 @@ const start = async(): Promise<void> => {
             }
         }
 
-        // camera
+        // camera, lighting, atmosphere and the frame itself
         yaw += (targetYaw - yaw) * Math.min(1, dt * 8);
-        const heroPos = hero.worldPos();
-        const pitch = mapMode ? 1.18 : 0.74;
-        const d = mapMode ? Math.max(dist, 90) : dist;
-        if (mapMode) {
-            camTarget.lerp(new THREE.Vector3(heroPos.x, 0, heroPos.z), Math.min(1, dt * 3));
-        } else {
-            camTarget.lerp(new THREE.Vector3(heroPos.x, heroPos.y + 0.5, heroPos.z), Math.min(1, dt * 7));
-        }
-        camera.position.set(camTarget.x + Math.sin(yaw) * Math.cos(pitch) * d, camTarget.y + Math.sin(pitch) * d, camTarget.z + Math.cos(yaw) * Math.cos(pitch) * d);
-        camera.lookAt(camTarget);
-        const fx = -Math.sin(yaw);
-        const fz = -Math.cos(yaw);
-
-        // lighting and atmosphere
-        lighting = current.outdoor ? lightingAt(worldTime) : dungeonLighting();
         const zone = current.overworld ? zoneAt(hero.row, hero.col) : undefined;
         const biome = zone?.biome ?? (current.outdoor ? '' : 'dungeon');
-        const fogColor = lighting.fog.clone();
-        const tintHex = BIOME_TINT[biome];
-        if (tintHex !== undefined) fogColor.lerp(new THREE.Color(tintHex), 0.3);
-        scene.background = current.outdoor ? lighting.sky.clone().lerp(fogColor, 0.35) : lighting.sky;
-        const fog = scene.fog as THREE.Fog;
-        fog.color.copy(fogColor);
-        fog.near = mapMode ? 400 : current.outdoor ? d * 1.6 : d * 1.2;
-        fog.far = mapMode ? 900 : current.outdoor ? d * 4.6 : d * 2.6;
-        hemi.color.copy(lighting.amb);
-        hemi.groundColor.copy(lighting.amb).multiplyScalar(0.45);
-        hemi.intensity = lighting.ambI * 1.4;
-        sun.color.copy(lighting.sun);
-        sun.intensity = lighting.sunI * 1.6;
-        const sunAngle = worldTime * Math.PI * 2;
-        sun.position.set(camTarget.x + Math.cos(sunAngle) * 18 + 8, camTarget.y + 26, camTarget.z + 14);
-        sun.target.position.copy(camTarget);
-        sun.castShadow = !mapMode;
-        seeThrough.uHero.value.set(heroPos.x, heroPos.y + 0.55, heroPos.z);
-        seeThrough.uCam.value.copy(camera.position);
-        seeThrough.uCut.value = mapMode ? 0 : 1;
-        lantern.position.set(heroPos.x, heroPos.y + 1.1, heroPos.z + 0.2);
-        lantern.intensity = current.outdoor ? lighting.night * 4 : 7;
-        lantern.distance = current.outdoor ? 9 : 11;
-        waterMaterial.emissive.setHex(lighting.night > 0.5 ? 0x08142e : 0x0a1a3a);
-        const flicker = 0.88 + Math.sin(elapsed * 9) * 0.05 + Math.sin(elapsed * 23) * 0.04;
-        current.glowMaterials.forEach((m) => {
-            m.opacity = (0.35 + lighting.night * 0.65) * flicker;
-        });
-        const dome = current.group.getObjectByName('duskDome') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined;
-        if (dome) dome.material.uniforms.uTime.value = elapsed;
-        tint.copy(lighting.sprite);
-        if (!current.outdoor) tint.setHex(0xd8d0c8);
-        hero.setTint(tint);
-        hero.sync(fx, fz, yaw);
         hero.root.visible = !mapMode || frameCount % 40 < 30;
-        for (const n of npcs) {
-            n.setTint(tint);
-            n.sync(fx, fz, yaw);
-        }
-        particles.setKind(current.overworld ? weatherFor(biome, lighting.night) : 'none', camTarget);
-        particles.update(dt, camTarget, elapsed);
-
-        // labels near the hero (all of them on the world map)
-        for (const l of current.labels) {
-            const dd = Math.hypot(l.row - hero.row, l.col - hero.col);
-            l.sprite.visible = mapMode ? l.major || dist < 160 : dd < (l.major ? 18 : 9);
-        }
 
         // HUD
         if (zone) {
@@ -737,13 +568,7 @@ const start = async(): Promise<void> => {
                 npcs.map((n) => ({ row: n.row, col: n.col, color: '#7fd0ff' })));
         }
         ui.update(dt);
-        renderer.render(scene, camera);
+        stage.frame({ dt, elapsed, current, hero, npcs, worldTime, yaw, dist, mapMode, biome });
     };
     renderer.setAnimationLoop(tick);
 };
-
-start().catch((e: unknown) => {
-    const box = document.getElementById('w3d-loading');
-    if (box) box.textContent = `Could not load the world: ${String(e)}`;
-    console.error(e);
-});

@@ -75,21 +75,32 @@ npm run serve
 Bindings vary by screen and can be changed in the game. The complete reference is in
 [Controls](docs/CONTROLS.md).
 
-## The world in 3D
+## Play in 3D
 
-`world3d.html` rebuilds all of Aelmoor in 3D with three.js: the whole overworld, every town,
-keep, dungeon floor and generated site it leads to (400+ maps), with the same tiles, the same
-NPC sprites and their dialogue. Walk with the arrow keys, talk with Z, turn the camera with Q/E,
-open the world map with M and travel anywhere with T.
+`world3d.html` plays the real game in 3D. The game engine runs exactly as on the main page —
+title screen, saves, the COMMAND menu and every submenu (STATUS, SPELL, ITEM, EQUIP, CODEX,
+MORE / Adventurer Hub), battles, shops, inns, doors, stairs and chests — while three.js draws
+the map, hero, NPCs and chests in 3D under the game's HUD and windows. Saves are shared with
+the 2D game.
+
+| Key | 3D action |
+|---|---|
+| `,` / `.` (or `[` / `]`) | Turn the camera 90° (arrow keys stay camera-relative) |
+| `-` / `=` | Zoom out / in |
+| `F3` | Switch between the 3D world and the classic 2D view |
+
+`world3d.html?explore` opens a free-roaming explorer instead: every map of Aelmoor (400+) with
+fast travel and a world map, no engine needed.
 
 ```bash
-npm run dev               # then open /world3d.html
+npm run dev               # then open /world3d.html (or /world3d.html?explore)
 npm run world3d:export    # re-export public/res/world3d/world3d.json after map changes
-npm run build:world3d     # one self-contained file: dist-world3d/aelmoor-3d.html
+npm run build:world3d     # the explorer as one self-contained file: dist-world3d/aelmoor-3d.html
 ```
 
-The exporter (`tools/world3d/exportWorld.spec.ts`) runs the game's own map builders, so the 3D
-world stays in step with the 2D game. The renderer lives in `src/world3d/`.
+The 3D renderer lives in `src/world3d/` (`play.ts` drives the engine, `main.ts` is the
+explorer). The engine side is one flag, `DwGame.world3d`, which leaves the 2D map layer
+transparent while roaming.
 
 ## Project map
 
