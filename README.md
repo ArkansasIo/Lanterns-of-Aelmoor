@@ -75,6 +75,22 @@ npm run serve
 Bindings vary by screen and can be changed in the game. The complete reference is in
 [Controls](docs/CONTROLS.md).
 
+## The world in 3D
+
+`world3d.html` rebuilds all of Aelmoor in 3D with three.js: the whole overworld, every town,
+keep, dungeon floor and generated site it leads to (400+ maps), with the same tiles, the same
+NPC sprites and their dialogue. Walk with the arrow keys, talk with Z, turn the camera with Q/E,
+open the world map with M and travel anywhere with T.
+
+```bash
+npm run dev               # then open /world3d.html
+npm run world3d:export    # re-export public/res/world3d/world3d.json after map changes
+npm run build:world3d     # one self-contained file: dist-world3d/aelmoor-3d.html
+```
+
+The exporter (`tools/world3d/exportWorld.spec.ts`) runs the game's own map builders, so the 3D
+world stays in step with the 2D game. The renderer lives in `src/world3d/`.
+
 ## Project map
 
 | Path | Contents |
@@ -83,6 +99,7 @@ Bindings vary by screen and can be changed in the game. The complete reference i
 | `src/app/dw/aelmoor/` | Campaign data and Aelmoor-specific systems |
 | `src/app/dw/mapLogic/` | Conversations and events attached to maps |
 | `src/app/dw/engine/` | Engine adapters and the typed map-script API |
+| `src/world3d/` | The 3D world viewer (`world3d.html`) |
 | `public/res/` | Maps, graphics, and audio |
 | `tools/` | Asset and content generation utilities |
 | `server/` | Optional Node server and server tests |

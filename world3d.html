@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+   <meta name="theme-color" content="#080c12">
+   <meta name="description" content="Walk the whole world of Lanterns of Aelmoor in 3D.">
+   <link rel="icon" href="data:,">
+   <title>Lanterns of Aelmoor — The World in 3D</title>
+   <meta name="claude:search" content="A playable 3D world explorer for the fantasy RPG Lanterns of Aelmoor. Walk a pixel-art hero across a voxel overworld of forests, mountains, deserts, tundra and volcanic wastes, enter towns, keeps and dungeons, talk to sprite NPCs and open chests. Includes a world map, fast travel, day and night, and weather. Like an HD-2D or Octopath-style take on a classic 16-bit RPG map.">
+   <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #05070c; color: #ece4cf; font-family: Aelmoor, ui-monospace, monospace; }
+      #w3d { position: fixed; inset: 0; }
+      #w3d canvas { display: block; touch-action: none; }
+      #w3d-loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+         background: radial-gradient(ellipse at 50% 40%, #1b1830 0%, #05070c 70%); transition: opacity .8s; font-size: 14px; letter-spacing: 2px; text-align: center; padding: 20px; }
+      #w3d-loading.done { opacity: 0; pointer-events: none; }
+      #w3d-loading .t1 { font-size: 30px; color: #ffd27a; text-shadow: 0 0 18px #ff9a3a88; }
+      #w3d-loading .lamp { width: 14px; height: 14px; border-radius: 50%; background: #ffb347; box-shadow: 0 0 30px 10px #ff9a3a77; animation: flick 1.1s infinite alternate; }
+      @keyframes flick { from { opacity: .55; transform: scale(.85); } to { opacity: 1; transform: scale(1.1); } }
+
+      .w3d-ui { position: fixed; inset: 0; pointer-events: none; font-size: 13px; letter-spacing: 1px; }
+      .w3d-ui button, .w3d-ui input { font-family: inherit; }
+      .w3d-panel { background: rgba(8, 10, 24, 0.88); border: 3px solid #e8e0c8; border-radius: 6px; box-shadow: 0 0 0 2px #05070c, 0 6px 18px rgba(0,0,0,.5); }
+      .w3d-place { position: absolute; left: 14px; top: 14px; padding: 9px 14px 8px; min-width: 200px; }
+      .w3d-place-name { font-size: 17px; color: #ffd27a; }
+      .w3d-place-sub { margin-top: 3px; color: #b9b2a0; font-size: 11px; }
+      .w3d-mapwrap { position: absolute; right: 14px; top: 14px; padding: 3px; line-height: 0; }
+      .w3d-minimap { width: 180px; height: 180px; image-rendering: pixelated; border-radius: 2px; }
+      .w3d-banner { position: absolute; left: 50%; top: 18%; transform: translate(-50%, -10px); text-align: center; opacity: 0; transition: opacity .7s, transform .7s; white-space: nowrap; }
+      .w3d-banner.show { opacity: 1; transform: translate(-50%, 0); }
+      .w3d-banner-title { font-size: 34px; color: #ffe2a0; text-shadow: 0 0 16px #ff9a3a, 0 3px 0 #000, 0 0 3px #000; letter-spacing: 4px; }
+      .w3d-banner-sub { margin-top: 6px; font-size: 13px; color: #e8e0c8; text-shadow: 0 2px 0 #000, 0 0 6px #000; letter-spacing: 3px; }
+      .w3d-dialog { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); width: min(680px, calc(100vw - 40px)); min-height: 86px; padding: 14px 20px 18px;
+         font-size: 16px; line-height: 1.55; display: none; pointer-events: auto; }
+      .w3d-dialog.show { display: block; }
+      .w3d-dialog-name { color: #ffd27a; font-size: 12px; margin-bottom: 4px; letter-spacing: 2px; }
+      .w3d-dialog-text { white-space: pre-wrap; }
+      .w3d-dialog-more { position: absolute; right: 14px; bottom: 6px; font-size: 11px; color: #ffd27a; animation: flick .6s infinite alternate; }
+      .w3d-toast { position: absolute; left: 50%; bottom: 170px; transform: translateX(-50%); padding: 7px 14px; background: rgba(8,10,24,.85); border: 2px solid #e8e0c8;
+         border-radius: 4px; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+      .w3d-toast.show { opacity: 1; }
+      .w3d-toolbar { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+      .w3d-btn { background: rgba(8,10,24,.9); color: #ece4cf; border: 2px solid #e8e0c8; border-radius: 4px; padding: 7px 10px; font-size: 12px; letter-spacing: 1px; cursor: pointer; }
+      .w3d-btn:hover { color: #ffd27a; border-color: #ffd27a; }
+      .w3d-btn.active { background: #3a2a10; color: #ffd27a; border-color: #ffd27a; }
+      .w3d-help { position: absolute; left: 14px; bottom: 14px; padding: 9px 12px; font-size: 11px; line-height: 1.7; color: #cfc8b4; }
+      .w3d-help b { color: #ffd27a; font-weight: normal; display: inline-block; min-width: 108px; }
+      .w3d-help.hidden { display: none; }
+      .w3d-fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .25s; }
+      .w3d-travel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(860px, calc(100vw - 28px)); height: min(620px, calc(100vh - 28px));
+         display: none; flex-direction: column; pointer-events: auto; }
+      .w3d-travel.show { display: flex; }
+      .w3d-travel-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 2px solid #e8e0c855; color: #ffd27a; }
+      .w3d-travel-search { flex: 1; background: #05070c; color: #ece4cf; border: 2px solid #e8e0c8; border-radius: 4px; padding: 7px 10px; font-size: 13px; outline: none; }
+      .w3d-travel-list { overflow: auto; padding: 4px 14px 14px; }
+      .w3d-travel-region { color: #ffd27a; margin: 14px 0 6px; font-size: 13px; letter-spacing: 3px; }
+      .w3d-travel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+      .w3d-travel-item { text-align: left; background: rgba(255,255,255,.04); color: #ece4cf; border: 1px solid #e8e0c844; border-radius: 4px; padding: 7px 9px; cursor: pointer; }
+      .w3d-travel-item:hover { border-color: #ffd27a; background: rgba(255,210,122,.08); }
+      .w3d-travel-item .n { display: block; font-size: 12px; }
+      .w3d-travel-item .s { display: block; font-size: 10px; color: #9a9384; margin-top: 2px; }
+      .w3d-travel-empty { margin: 30px; text-align: center; color: #9a9384; }
+      .w3d-touch { display: none; }
+      .w3d-touchscreen .w3d-touch { display: block; }
+      .w3d-dpad { position: absolute; left: 18px; bottom: 18px; width: 150px; height: 150px; pointer-events: auto; }
+      .w3d-dbtn, .w3d-abtn { position: absolute; width: 50px; height: 50px; background: rgba(8,10,24,.7); color: #ece4cf; border: 2px solid #e8e0c8aa; border-radius: 8px; font-size: 18px; touch-action: none; }
+      .w3d-du { left: 50px; top: 0; } .w3d-dd { left: 50px; top: 100px; } .w3d-dl { left: 0; top: 50px; } .w3d-dr { left: 100px; top: 50px; }
+      .w3d-abtn { position: absolute; right: 24px; bottom: 80px; width: 64px; height: 64px; border-radius: 50%; pointer-events: auto; color: #ffd27a; }
+      .w3d-touchscreen .w3d-help { display: none; }
+      .w3d-touchscreen .w3d-toolbar { bottom: auto; top: 210px; flex-direction: column; }
+      @media (max-width: 640px) {
+         .w3d-minimap { width: 120px; height: 120px; }
+         .w3d-place { min-width: 0; max-width: 46vw; }
+         .w3d-place-name { font-size: 14px; }
+         .w3d-banner-title { font-size: 22px; }
+         .w3d-touchscreen .w3d-toolbar { top: 150px; }
+      }
+   </style>
+   <script type="module" src="src/world3d/main.ts"></script>
+</head>
+<body>
+   <div id="w3d"></div>
+   <div id="w3d-loading">
+      <div class="lamp"></div>
+      <div class="t1">LANTERNS OF AELMOOR</div>
+      <div>RAISING THE WORLD IN THREE DIMENSIONS…</div>
+   </div>
+</body>
+</html>

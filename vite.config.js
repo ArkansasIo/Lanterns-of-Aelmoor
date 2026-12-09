@@ -46,12 +46,16 @@ export default defineConfig(({ mode }) => ({
         rolldownOptions: {
             input: {
                 main: resolve(root, 'index.html'),
+                // The whole world in 3D (src/world3d), built from the same maps and sprites.
+                world3d: resolve(root, 'world3d.html'),
             },
             output: {
                 // keep each chunk under the 500 kB warning: the engine, the game's data and the game itself
                 codeSplitting: {
                     groups: [
-                        { name: 'vendor', test: /node_modules/ },
+                        // three.js is only used by the 3D world, so keep it out of the game's vendor chunk
+                        { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 2 },
+                        { name: 'vendor', test: /node_modules/, priority: 1 },
                         { name: 'data', test: /src[\\/](data|app[\\/]dw[\\/](aelmoor|systems))[\\/]/ },
                         { name: 'features', test: /src[\\/]app[\\/]dw[\\/](multiplayer|net|input|engine[\\/]systems[\\/](input|scripting)|Endgame|Social|UiSystems|CombatPlus|WorldItems|GearProgress|GuildOps|ChatBox|ModernHud|Realms|WorldServices|Multiplayer|Skyreach|Community|CommunityMenus|HeroSystems|Workshop|WorkshopMenus)\b/ },
                     ],
