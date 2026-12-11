@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "encounterRules": {
+    "combatStyle": "real-time top-down action",
+    "bossTelegraphs": [
+      "visible wind-up",
+      "ground-targeted area warning",
+      "short resolution window",
+      "recovery interval"
+    ],
+    "playerRecovery": "Allow retreat from non-final encounters; provide a safe return route from dungeons."
+  },
+  "regionalBosses": [
+    {
+      "id": "boss-1",
+      "name": "King Gruk",
+      "location": "Goblin Warren",
+      "region": "Elderwood",
+      "mechanic": "A goblin chieftain who rallies nearby goblins.",
+      "codexPage": "I"
+    },
+    {
+      "id": "boss-2",
+      "name": "Grandma Silt",
+      "location": "Drowned Shrine",
+      "region": "Hollowmere",
+      "mechanic": "A swamp witch who uses slowing pools and summoned mirelings.",
+      "codexPage": "II"
+    },
+    {
+      "id": "boss-3",
+      "name": "The Briarqueen",
+      "location": "Briar Hollow",
+      "region": "Thornwood",
+      "mechanic": "A thornbound ruler who roots the arena and calls thornlings.",
+      "codexPage": "III"
+    },
+    {
+      "id": "boss-4",
+      "name": "Khalvorn",
+      "location": "Stonekin Deep",
+      "region": "Greypeak Pass",
+      "mechanic": "An ancient stone guardian with heavy frontal strikes.",
+      "codexPage": "IV"
+    },
+    {
+      "id": "boss-5",
+      "name": "The Dune Devourer",
+      "location": "Bone Crypt",
+      "region": "Sandspire",
+      "mechanic": "A burrowing horror that attacks from marked sand patches.",
+      "codexPage": "V"
+    },
+    {
+      "id": "boss-6",
+      "name": "Captain Verra",
+      "location": "Wreckers' Cove",
+      "region": "Saltreach Coast",
+      "mechanic": "A corsair captain who combines ranged volleys and close cuts.",
+      "codexPage": "VI"
+    },
+    {
+      "id": "boss-7",
+      "name": "Pyrrhax",
+      "location": "Molten Forge",
+      "region": "Emberwaste",
+      "mechanic": "A molten tyrant whose attacks leave temporary lava zones.",
+      "codexPage": "VII"
+    },
+    {
+      "id": "boss-8",
+      "name": "Isvara",
+      "location": "Rime Palace",
+      "region": "Frostmarch",
+      "mechanic": "An ice sovereign who creates freezing lanes and shard volleys.",
+      "codexPage": "VIII"
+    },
+    {
+      "id": "boss-9",
+      "name": "The Old Idol",
+      "location": "Idol Temple",
+      "region": "Verdant Deep",
+      "mechanic": "A living relic that summons guardians and sweeping energy arcs.",
+      "codexPage": "IX"
+    },
+    {
+      "id": "boss-10",
+      "name": "Vael Morrow",
+      "location": "Kings' Barrow",
+      "region": "Ashen Barrows",
+      "mechanic": "An undying king who alternates spectral and armored phases.",
+      "codexPage": "X"
+    },
+    {
+      "id": "boss-11",
+      "name": "Lady Serrin",
+      "location": "Crystal Vault",
+      "region": "Silverhaven",
+      "mechanic": "A mirror mage with reflected projectiles and a barrier phase.",
+      "codexPage": "XI"
+    },
+    {
+      "id": "boss-12",
+      "name": "The Dusk King",
+      "location": "Dusk Citadel",
+      "region": "Duskmoor",
+      "mechanic": "The final tyrant; use a multi-phase encounter and award Codex page XII.",
+      "codexPage": "XII"
+    }
+  ],
+  "enemyFamilies": [
+    {
+      "id": "goblinoid",
+      "region": "elderwood",
+      "examples": [
+        "Goblin Scout",
+        "Goblin Slinger",
+        "Goblin Guard"
+      ]
+    },
+    {
+      "id": "mire",
+      "region": "hollowmere",
+      "examples": [
+        "Mireling",
+        "Bog Wisp",
+        "Drowned Acolyte"
+      ]
+    },
+    {
+      "id": "thorn",
+      "region": "thornwood",
+      "examples": [
+        "Thornling",
+        "Briar Wolf",
+        "Rootbound Stalker"
+      ]
+    },
+    {
+      "id": "stone",
+      "region": "greypeak-pass",
+      "examples": [
+        "Cave Kobold",
+        "Stone Sentinel",
+        "Deepdelver"
+      ]
+    },
+    {
+      "id": "undead",
+      "region": "ashen-barrows",
+      "examples": [
+        "Barrow Wraith",
+        "Restless Knight",
+        "Crypt Archer"
+      ]
+    },
+    {
+      "id": "dusk",
+      "region": "duskmoor",
+      "examples": [
+        "Gloam Hound",
+        "Dusk Revenant",
+        "Codex Shade"
+      ]
+    }
+  ],
+  "bossDesignChecklist": [
+    "Give every boss a distinct silhouette and arena identity.",
+    "Telegraph high-damage attacks before resolving them.",
+    "Use at least two readable attack patterns per regional boss.",
+    "Drop the matching Codex page only on victory.",
+    "Test collision, arena exits, and player recovery."
+  ]
+}
