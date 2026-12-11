@@ -23,7 +23,7 @@ import { Weapon } from './Weapon';
 import { Door } from './Door';
 import { DwMap } from './DwMap';
 import { Chest } from './Chest';
-import { toRowAndColumn } from './LocationString';
+import { toLocationString, toRowAndColumn } from './LocationString';
 import { getChestConversation } from './ChestConversations';
 import { getSearchConversation } from './SearchConversations';
 import { SpellBubble } from '@/app/dw/SpellBubble';
@@ -52,6 +52,9 @@ import { ControlsState } from '@/app/dw/ControlsState';
 import { coreSlotsFor, fusionResult, getCore } from '@/app/dw/systems/characters';
 import { CODEX_PAGES, PAGES_TO_OPEN_DUSKMOOR, hasFlag, nextObjective, regionDisplayName, roman, setFlag } from '@/app/dw/aelmoor/story';
 import { MAX_LEVEL, xpToNextLevel } from '@/app/dw/systems/progression';
+import { BattleOptions, BattleState } from './BattleState';
+import { Direction } from './Direction';
+import { FieldCombat, fieldSpawn } from './systems/fieldCombat';
 
 type RoamingSubState = 'ROAMING' | 'MENU' | 'TALKING' | 'OVERNIGHT' | 'WARP_SELECTION' | 'CHEAT_SELECTION' | 'BATTLE_SELECTION' | 'WEAPON_SELECTION' | 'ARMOR_SELECTION' | 'SHIELD_SELECTION' | 'GOLD_SELECTION' | 'EXT_MENU';
 
@@ -102,6 +105,7 @@ export class RoamingState extends BaseState {
     private static lastRegionId?: string;
     /** Region banner shown when entering a new region: text and remaining time. */
     private banner?: { title: string; subtitle: string; millis: number };
+    private fieldBattle?: { battle: BattleState; combat: FieldCombat };
 
     private static readonly OVERNIGHT_DARK_TIME: number = 2500;
 
@@ -189,6 +193,133 @@ export class RoamingState extends BaseState {
         }
     }
 
+    /** The action-mode confirm key handles nearby objects before opening the command menu. */
+    tryContextAction(): boolean {
+        const game = this.game;
+        if (game.story.combat?.mode !== 'action' || game.hero.isMoving()) return false;
+        if (game.getMap().chests.has(toLocationString(game.hero.mapRow, game.hero.mapCol))) {
+            game.setNpcsPaused(true);
+            this.take();
+            return true;
+        }
+        if (game.getNpcHeroIsFacing()) {
+            game.setNpcsPaused(true);
+            this.talkToNpc();
+            return true;
+        }
+        if (game.getDoorHeroIsFacing()) {
+            this.openDoor();
+            return true;
+        }
+        return false;
+    }
+
+    /** Ordinary solo action encounters can be fought without leaving the current map. */
+    tryStartFieldBattle(enemyName: string, options: BattleOptions): boolean {
+        const game = this.game;
+        if (game.state !== this || this.substate !== 'ROAMING' || this.fieldBattle || game.story.combat?.mode !== 'action' ||
+            game.groups.battleMembers(false).length) {
+            return false;
+        }
+        const map = game.getMap();
+        const collision = game.getCollisionLayer();
+        const walkable = (x: number, y: number) => x >= 0 && y >= 0 && x < map.width && y < map.height && collision.getData(y, x) === 0;
+        const spawn = fieldSpawn({ x: game.hero.mapCol, y: game.hero.mapRow }, walkable);
+        if (!spawn) return false;
+        const battle = new BattleState(game, enemyName, options);
+        const hooks = battle.startFieldBattle();
+        const combat = new FieldCombat(spawn, {
+            walkable,
+            strike: () => {
+                game.audio.playSound('attack');
+                return hooks.strikeLeader(1).dead;
+            },
+            hitHero: () => {
+                hooks.foeStrikes(true);
+                return game.hero.isDead();
+            },
+            potion: () => {
+                const healed = hooks.drinkPotion();
+                game.setStatusMessage(healed === undefined ? 'No healing item.' : `Recovered ${healed} HP.`);
+            },
+            victory: hooks.victory,
+            death: hooks.death,
+        });
+        this.fieldBattle = { battle, combat };
+        const healKey = game.keybinds.hub === Keys.KEY_H ? 'H' : `H/${keyName(game.keybinds.hub)}`;
+        game.setStatusMessage(`${battle.getEnemy().name} approaches! Z: strike  X: evade  ${healKey}: heal`);
+        return true;
+    }
+
+    hasFieldBattle(): boolean {
+        return !!this.fieldBattle;
+    }
+
+    override leaving() {
+        if (this.fieldBattle) {
+            this.fieldBattle.battle.abandonFieldBattle();
+            this.fieldBattle = undefined;
+        }
+    }
+
+    private updateFieldBattle(delta: number) {
+        const field = this.fieldBattle;
+        if (!field) return;
+        const game = this.game, hero = game.hero, im = game.inputManager;
+        const tile = game.getTileSize();
+        const face = hero.direction === Direction.NORTH ? { x: 0, y: -1 } :
+            hero.direction === Direction.SOUTH ? { x: 0, y: 1 } :
+                hero.direction === Direction.WEST ? { x: -1, y: 0 } : { x: 1, y: 0 };
+        field.combat.step(delta, {
+            hero: { x: hero.mapCol + hero.xOffs / tile, y: hero.mapRow + hero.yOffs / tile },
+            face, attack: im.isKeyDown(Keys.KEY_Z),
+            evade: im.isKeyDown(Keys.KEY_X, true),
+            potion: im.isKeyDown(Keys.KEY_H, true) ||
+                (game.keybinds.hub !== Keys.KEY_H && im.isKeyDown(game.keybinds.hub, true)),
+        });
+        if (field.combat.state === 'escaped') {
+            this.fieldBattle = undefined;
+            field.battle.abandonFieldBattle();
+            game.setStatusMessage('The monster loses thy trail.');
+        } else if (field.combat.state === 'finished') {
+            this.fieldBattle = undefined;
+            game.setState(field.battle);
+        }
+    }
+
+    private renderFieldBattle(ctx: CanvasRenderingContext2D) {
+        const field = this.fieldBattle;
+        if (!field) return;
+        const game = this.game, tile = game.getTileSize(), foe = field.combat.foe;
+        const x = (foe.x + 0.5) * tile - game.getMapXOffs();
+        const y = (foe.y + 0.5) * tile - game.getMapYOffs();
+        ctx.save();
+        if (field.combat.target) {
+            const target = field.combat.target;
+            ctx.fillStyle = 'rgba(255,60,55,0.35)';
+            ctx.beginPath();
+            ctx.arc((target.x + 0.5) * tile - game.getMapXOffs(), (target.y + 0.5) * tile - game.getMapYOffs(), tile * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        field.battle.getEnemy().getImage(field.combat.flash > 0).drawScaled(ctx, x - tile * 0.5, y - tile * 0.5, tile, tile);
+        const enemy = field.battle.getEnemy();
+        ctx.fillStyle = '#351b20';
+        ctx.fillRect(x - tile * 0.45, y - tile * 0.65, tile * 0.9, 4 * game.scale);
+        ctx.fillStyle = '#e65f59';
+        ctx.fillRect(x - tile * 0.45, y - tile * 0.65, tile * 0.9 * enemy.hp / Math.max(1, enemy.maxHp), 4 * game.scale);
+        if (field.combat.swing > 0) {
+            const hero = game.hero;
+            const angle = hero.direction === Direction.NORTH ? -Math.PI / 2 : hero.direction === Direction.SOUTH ? Math.PI / 2 :
+                hero.direction === Direction.WEST ? Math.PI : 0;
+            ctx.strokeStyle = '#fff1b1';
+            ctx.lineWidth = 3 * game.scale;
+            ctx.beginPath();
+            ctx.arc(game.getWidth() / 2, game.getHeight() / 2, tile * 0.85, angle - 0.7, angle + 0.7);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     override update(delta: number) {
 
         const game: DwGame = this.game;
@@ -198,18 +329,21 @@ export class RoamingState extends BaseState {
         if (typeof game.ui === 'object' && (game.story as unknown)) {
             game.ui.tick(delta);
         }
+        if (this.fieldBattle && typeof document !== 'undefined' &&
+            (document.hidden || !document.hasFocus() || document.querySelector('[role="dialog"]'))) return;
         if (shift && game.inputManager.isKeyDown(Keys.KEY_R, true)) { // debug: fight now
             game.startRandomEncounter();
             return;
         } else if (shift && game.inputManager.isKeyDown(Keys.KEY_O, true)) { // debug: skip the night
             this.setSubstate('OVERNIGHT');
-        } else if (this.substate === 'ROAMING' && !shift && !game.hero.isMoving() && typeof game.ui === 'object' && game.ui.fieldKeys()) {
+        } else if (!this.fieldBattle && this.substate === 'ROAMING' && !shift && !game.hero.isMoving() && typeof game.ui === 'object' && game.ui.fieldKeys()) {
             return;
-        } else if (this.substate === 'ROAMING' && !shift && !game.hero.isMoving() && this.handleHotkeys()) {
+        } else if (!this.fieldBattle && this.substate === 'ROAMING' && !shift && !game.hero.isMoving() && this.handleHotkeys()) {
             return;
         }
 
         game.hero.update(delta);
+        if (game.state !== this) return;
         if (typeof game.advanceClock === 'function') {
             game.advanceClock(delta);
         }
@@ -1058,6 +1192,10 @@ export class RoamingState extends BaseState {
 
     private updateRoaming(delta: number) {
 
+        if (this.fieldBattle) {
+            this.updateFieldBattle(delta);
+            if (this.game.state !== this) return;
+        }
         this.glimmerMillis += delta;
         if (this.banner) {
             this.banner.millis -= delta;
@@ -1068,7 +1206,7 @@ export class RoamingState extends BaseState {
         if (!this.game.hero.isMoving()) {
             this.checkLocation();
         }
-        if (this.sampleEggKeys()) {
+        if (!this.fieldBattle && this.sampleEggKeys()) {
             return;
         }
 
@@ -1080,13 +1218,14 @@ export class RoamingState extends BaseState {
         const im: InputManager = this.game.inputManager;
 
         // ENTER opens the ADVENTURER menu (every system); Z opens the command menu
-        if (im.enter(true)) {
+        if (!this.fieldBattle && im.enter(true)) {
             this.game.audio.playSound('menu');
             this.showMoreMenu();
             return;
         }
 
-        if (this.game.actionKeyPressed()) {
+        if (!this.fieldBattle && this.game.actionKeyPressed()) {
+            if (this.tryContextAction()) return;
             this.game.setNpcsPaused(true);
             this.commandBubble.reset();
             this.game.audio.playSound('menu');
@@ -1381,6 +1520,7 @@ export class RoamingState extends BaseState {
         if (typeof this.game.ui === 'object') {
             this.game.ui.renderAura(ctx);
         }
+        this.renderFieldBattle(ctx);
         this.game.hero.render(ctx);
 
         this.game.getMap().npcs.forEach((npc: Npc) => {

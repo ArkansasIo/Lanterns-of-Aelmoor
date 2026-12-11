@@ -22,7 +22,7 @@ import { HitContext, conditionalMultiplier, elementFromName, heroHit, incomingHi
 import type { FiredPower } from './GearMastery';
 import type { PowerTrigger } from './systems/gearPowers';
 import { Rng, defaultRng } from './systems/rng';
-import { ActionBattle, POTIONS, skillsFromArts } from './ActionBattle';
+import { ActionBattle, ActionHooks, POTIONS, skillsFromArts } from './ActionBattle';
 import { StatMods, addMods, capMods } from './systems/stats';
 import { GroupMember, groupHealthLine, groupHpScale, groupWiped, partyXpBonus, reviveGroup } from './aelmoor/groups';
 import { battleTrack, cueFor, isTownMusic } from './aelmoor/soundtrack';
@@ -198,6 +198,7 @@ export class BattleState extends BaseState {
     private lastHeroHp?: number;
     /** ACTION mode: the real-time arena fight (ActionBattle.ts). */
     private readonly action?: ActionBattle;
+    private fieldStarted = false;
 
     constructor(game: DwGame, enemyName: string, options: BattleOptions = {}) {
         super(game);
@@ -327,7 +328,12 @@ export class BattleState extends BaseState {
     private createActionBattle(): ActionBattle {
         const game = this.game;
         const arts = typeof game.gearProgress === 'object' ? game.gearProgress.state.arts : [];
-        return new ActionBattle({
+        return new ActionBattle(this.actionHooks(), skillsFromArts(arts));
+    }
+
+    private actionHooks(): ActionHooks {
+        const game = this.game;
+        return {
             game, rng: this.rng, enemyName: this.enemyName, agility: this.enemy.agility,
             boss: this.isBossFight(), elite: !!this.monsterJob,
             leaderMaxHp: () => this.enemy.maxHp,
@@ -385,7 +391,39 @@ export class BattleState extends BaseState {
                 this.textBubble.addToConversation({ text: 'Thou art dead.' }, true);
                 this.dead = true;
             },
-        }, skillsFromArts(arts));
+        };
+    }
+
+    /** Start the same battle rules and rewards while an ordinary encounter runs on the map. */
+    startFieldBattle(): ActionHooks {
+        this.fieldStarted = true;
+        this.notifyBattleStart();
+        const lines = this.battleStartLines();
+        if (lines.length) this.game.setStatusMessage(lines.join(' '));
+        return {
+            ...this.actionHooks(),
+            victory: () => {
+                const conversation = new Conversation(this.game);
+                conversation.addSegment(`The ${this.enemy.name} is beaten!`);
+                this.textBubble.init();
+                this.textBubble.setConversation(conversation);
+                this.defeatedEnemy();
+            },
+            death: () => {
+                const conversation = new Conversation(this.game);
+                conversation.addSegment('Thou art dead.');
+                this.textBubble.init();
+                this.textBubble.setConversation(conversation);
+                this.dead = true;
+            },
+        };
+    }
+
+    /** A map transition can end a field encounter without awarding victory. */
+    abandonFieldBattle() {
+        if (typeof this.game.social === 'object') {
+            this.game.social.onBattleEnd(false);
+        }
     }
 
     private backToRoaming() {
@@ -1099,6 +1137,9 @@ Thy gold increases by ${result.gold}.`;
         if (this.options.flag?.startsWith('zoneTrash:')) {
             this.game.refreshCurrentMap();
         }
+        if (this.fieldStarted && this.options.pageId) {
+            this.game.refreshCurrentMap();
+        }
 
         // Instance runs chain into the next fight
         if (this.options.instance && ext.save.activeRun) {
@@ -1680,9 +1721,7 @@ Thy gold increases by ${result.gold}.`;
         return lines;
     }
 
-    override enter() {
-
-        super.enter();
+    private notifyBattleStart() {
         this.commandExecuting = false;
         if (typeof this.game.social === 'object' && typeof this.game.multiplayer === 'object') {
             this.game.social.onBattleStart(this.enemyName, this.options);
@@ -1696,6 +1735,13 @@ Thy gold increases by ${result.gold}.`;
         if (typeof this.game.gearProgress === 'object') {
             this.game.gearProgress.onBattleStart();
         }
+    }
+
+    override enter() {
+
+        super.enter();
+        if (this.fieldStarted) return;
+        this.notifyBattleStart();
         const startLines = this.battleStartLines();
         const conversation: Conversation = new Conversation(this.game);
         let intro = `A ${this.enemy.name} draws near!`;

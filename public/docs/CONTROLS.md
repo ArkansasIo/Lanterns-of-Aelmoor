@@ -45,4 +45,15 @@ Settings include **SWAP A/B** for players who prefer the other layout. On PlaySt
 
 ## Real-time combat
 
-Choose **START → SETTINGS → COMBAT MODE → REAL-TIME** to use action combat. The number keys or mouse can activate the ten hotbar slots during your turn. Actions share a global cooldown; active skills also have individual cooldowns. Enemies and AI companions act automatically. Press **B** to dodge and **Enter** to pause or resume. **TURN-BASED** remains available in Combat Mode settings.
+New adventures use ACTION combat. During ordinary solo field encounters, move with the
+arrows, hold Z to strike in the direction faced, press X to evade, and press H to use a
+healing item. Avoid the red telegraph; walk away or leave the map to escape without rewards.
+The adventurer-menu shortcut also heals: by default, this is gamepad Options/Menu or touch
+HUB, even when the keyboard shortcut is rebound. Confirm and cancel strike and evade.
+Menus return after the fight. Away from combat, Z interacts with a facing NPC or door, or a
+chest underfoot, before opening the command menu.
+
+Eligible solo Codex guardians also fight on the map; other scripted encounters use action
+arenas, while duels and fights with allies use classic battles.
+Choose TURN-BASED, REAL-TIME, or ACTION in **CHARACTER → COMBAT** or **QUESTS → COMBAT
+SETTINGS**. In action arenas, 1–4 use equipped arts and X dodges.

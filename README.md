@@ -38,6 +38,10 @@ adventure with an expanded world, story, and modern role-playing systems.
   See [inventory and banking](docs/INVENTORY_BANK_VENDORS.md).
 - **Face the region tyrants:** prepare for dungeon guardians, claim their Codex pages, and
   continue toward Duskmoor.
+- **Fight in real time:** new campaign saves use action combat by default. Ordinary solo
+  encounters and eligible Codex guardians unfold on the map; other scripted and group
+  encounters use their existing battle screens. Change the mode in CHARACTER > COMBAT or
+  QUESTS > COMBAT SETTINGS; existing saves keep their settings.
 - **Play your way:** use keyboard, gamepad, mouse, or touch controls; adjust bindings and
   accessibility options in game.
 
@@ -60,6 +64,15 @@ npm run build
 npm run serve
 ```
 
+### The Last Ember
+
+Select **Play the action adventure** on the main page (or open `adventure.html`) for a
+standalone real-time Elderwood adventure. Move with arrows or WASD, attack with Z or J,
+and interact with E or Space. Light all three lanterns, defeat the shrine guardian, and
+interact with the altar. Press R to restart after victory or defeat. Touch controls are
+available below the game. This short adventure is separate from the classic campaign
+and does not share its saves.
+
 ## Controls
 
 | Action | Keyboard |
@@ -74,6 +87,11 @@ npm run serve
 
 Bindings vary by screen and can be changed in the game. The complete reference is in
 [Controls](docs/CONTROLS.md).
+
+During a field encounter, move with the arrows, hold Z to strike in the direction faced,
+press X to evade a telegraphed attack, and press H to use a healing item. Walk away or
+leave the map to escape without rewards. Menus are unavailable until the encounter ends.
+The adventurer-menu shortcut also heals, including on gamepad and touch controls.
 
 ## Project map
 

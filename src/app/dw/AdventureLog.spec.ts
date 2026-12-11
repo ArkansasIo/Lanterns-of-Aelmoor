@@ -85,6 +85,10 @@ describe('AdventureLog', () => {
             expect(party.gold).toBe(120);
         });
 
+        it('starts new adventures in action combat mode', () => {
+            expect(createNewAdventureLog().story?.combat?.mode).toBe('action');
+        });
+
         it('initializes savedGwaelin to false', () => {
             expect(createNewAdventureLog().savedGwaelin).toBe(false);
         });

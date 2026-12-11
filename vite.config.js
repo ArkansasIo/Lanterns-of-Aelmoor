@@ -46,6 +46,7 @@ export default defineConfig(({ mode }) => ({
         rolldownOptions: {
             input: {
                 main: resolve(root, 'index.html'),
+                adventure: resolve(root, 'adventure.html'),
             },
             output: {
                 // keep each chunk under the 500 kB warning: the engine, the game's data and the game itself

@@ -14,7 +14,7 @@ Settings are in CHARACTER > COMBAT, or QUESTS > COMBAT SETTINGS.
 COMBAT SETTINGS > MODE cycles TURN-BASED, REAL-TIME and ACTION.
 
 
-* **TURN-BASED** (the default) is the classic: thou choosest an action, then the foe acts.
+* **TURN-BASED** is the classic: thou choosest an action, then the foe acts.
 * **REAL-TIME** is an active time battle.
   * Gauges: thou and the foe each fill a time gauge (blue for thee, red over the foe). How fast
     it fills depends on agility against the other side's, on HASTE, and on slows (frostbite,
@@ -24,11 +24,28 @@ COMBAT SETTINGS > MODE cycles TURN-BASED, REAL-TIME and ACTION.
   * Speed: SLOW, NORMAL or FAST, filling in 4, 2.6 or 1.6 seconds for an evenly matched
     fighter.
   * AUTO-BATTLE: the hero attacks whenever the gauge fills.
-* **ACTION** is an ARPG-style fight in real time (see [Action mode](#action-mode)).
+* **ACTION** is the default for new adventures: ordinary solo encounters and eligible Codex
+  guardians unfold on the map, while other scripted fights use real-time arenas (see
+  [Action mode](#action-mode)). Existing
+  saves keep their selected mode; older saves without a combat setting continue to use
+  turn-based combat.
 
 ## Action mode
 
-The battle opens as an arena seen from above. Nothing waits for thee.
+### Field encounters
+
+Ordinary solo monsters and eligible Codex guardians appear on a connected tile of the current map and pursue the hero
+around obstacles. Hold Z to strike in the direction faced, press X for a brief evade, and
+press H to drink the best healing item. Step away from a red mark before the blow lands.
+The adventurer-menu shortcut also heals, including on gamepad and touch controls.
+Walking far enough away or leaving the map ends the encounter without rewards; the field
+menus are unavailable during a fight. When no suitable spawn tile exists, or when fighting
+with allies, the existing battle screen is used instead. Field victories and defeats use the
+same damage, reward, quest, and death handling as other battles.
+
+### Action arenas
+
+Other scripted encounters use an arena seen from above. Nothing waits for thee.
 
 | Key | Does |
 |---|---|

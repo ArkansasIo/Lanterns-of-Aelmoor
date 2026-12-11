@@ -2104,7 +2104,24 @@ export class DwGame extends Game {
     }
 
     startEncounter(enemyName: string, options: BattleOptions = {}) {
+        if (options.pageId && !options.instance && !options.raid && !options.groupContent && !options.arena &&
+            !options.finalBoss && !options.finalForm && !options.coop &&
+            this.running instanceof RoamingState && this.running.tryStartFieldBattle(enemyName, options)) {
+            return;
+        }
         this.setState(new BattleTransitionState(this, this.runningState(), new BattleState(this, enemyName, options)));
+    }
+
+    /** A random solo encounter may play out directly on the field in ACTION mode. */
+    private startOrdinaryEncounter(enemyName: string, options: BattleOptions = {}) {
+        if (this.running instanceof RoamingState && this.running.tryStartFieldBattle(enemyName, options)) {
+            return;
+        }
+        this.startEncounter(enemyName, options);
+    }
+
+    hasFieldBattle(): boolean {
+        return this.running instanceof RoamingState && this.running.hasFieldBattle();
     }
 
     /**
@@ -2164,6 +2181,7 @@ export class DwGame extends Game {
     }
 
     startRandomEncounter(): boolean {
+        if (this.hasFieldBattle()) return false;
         const region = this.currentRegion();
         // A WANTED foe only turns up where an ordinary monster could; towns and other safe tiles stay safe.
         const wanted = this.randomEncounters && this.heroOnHostileTile() ? this.worldEvents.bountyEncounter(region) : undefined;
@@ -2182,7 +2200,7 @@ export class DwGame extends Game {
             if (!this.getEnemy(enemyName) || this.wardRepels(enemyName)) {
                 return false;
             }
-            this.startEncounter(enemyName, {
+            this.startOrdinaryEncounter(enemyName, {
                 ...custom.scale * eventScale !== 1 ? { scale: custom.scale * eventScale } : {},
                 ...custom.paragon > 1 ? { paragon: custom.paragon } : {},
             });
@@ -2200,7 +2218,7 @@ export class DwGame extends Game {
                 if (this.wardRepels(enemyName)) {
                     return false;
                 }
-                this.startEncounter(enemyName, eventScale !== 1 ? { scale: eventScale } : {});
+                this.startOrdinaryEncounter(enemyName, eventScale !== 1 ? { scale: eventScale } : {});
                 return true;
             }
         }

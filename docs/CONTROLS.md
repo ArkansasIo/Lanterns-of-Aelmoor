@@ -50,5 +50,16 @@ shown in game. The world guide has details about map markers, discovery, and nav
 
 ## Real-time combat
 
-Real-time combat can be selected in **START → SETTINGS → COMBAT MODE**. Its action and pause
-controls are explained by the in-game settings and battle interface.
+New adventures use ACTION combat. In ordinary solo encounters on the map, move with arrows,
+hold Z to strike in the direction faced, press X to evade, and press H to use a healing item.
+The adventurer-menu shortcut also heals: by default, this is the gamepad Options/Menu button
+or the touch HUB button. Confirm and cancel strike and evade on those controls.
+The red mark warns where an enemy will strike. Walk away or leave the map to escape without
+rewards. Menus are unavailable until the encounter ends. ACTION mode's contextual Z also
+talks to a facing NPC, opens a door, or takes a chest underfoot; otherwise it opens the
+command menu.
+
+Eligible solo Codex guardians also fight on the map; other scripted encounters use action
+arenas, while duels and fights with allies use classic battles.
+Choose TURN-BASED, REAL-TIME, or ACTION in **CHARACTER → COMBAT** or **QUESTS → COMBAT
+SETTINGS**. See [Combat systems](COMBAT_SYSTEMS.md) for arena controls.

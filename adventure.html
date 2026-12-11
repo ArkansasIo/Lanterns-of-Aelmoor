@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101d1c">
+    <meta name="description" content="An original real-time adventure in Elderwood.">
+    <link rel="icon" type="image/png" href="./res/branding/arklight_logo.png">
+    <title>Elderwood Adventure | Lanterns of Aelmoor</title>
+    <script type="module" src="./src/adventure/main.ts"></script>
+</head>
+<body>
+    <main>
+        <header>
+            <a href="./index.html">← Classic campaign</a>
+            <span>AN AELMOOR ADVENTURE</span>
+        </header>
+        <div class="heading">
+            <p>THE LANTERN PACT · ELDERWOOD</p>
+            <h1>The Last Ember</h1>
+            <p>Three lanterns. One forgotten shrine. A light worth saving.</p>
+        </div>
+        <div class="frame"><canvas id="game" width="768" height="448" aria-label="Elderwood adventure game"></canvas></div>
+        <p id="status" role="status" aria-live="polite">Light the three lanterns to open the shrine.</p>
+        <div class="touch-controls" aria-label="Touch controls">
+            <div class="pad">
+                <button data-key="arrowup" aria-label="Move up">↑</button>
+                <div><button data-key="arrowleft" aria-label="Move left">←</button><button data-key="arrowdown" aria-label="Move down">↓</button><button data-key="arrowright" aria-label="Move right">→</button></div>
+            </div>
+            <div class="actions"><button data-key="z">Attack</button><button data-key="e">Interact</button><button data-key="r">Retry</button></div>
+        </div>
+        <section class="guide">
+            <div><strong>MOVE</strong><span>Arrow keys / WASD</span></div>
+            <div><strong>STRIKE</strong><span>Z / J</span></div>
+            <div><strong>INTERACT</strong><span>E / Space</span></div>
+            <div><strong>RESTART</strong><span>R after defeat or victory</span></div>
+        </section>
+        <p class="hint">Approach each lantern and interact to light it. Open the shrine, defeat its guardian, then interact with the altar.</p>
+    </main>
+</body>
+</html>

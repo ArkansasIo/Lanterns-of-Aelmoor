@@ -136,6 +136,41 @@ describe('BattleState in ACTION mode', () => {
         expect(game.party.gold).toBeGreaterThan(goldBefore);
     });
 
+    it('awards campaign progress after an action guardian battle', () => {
+        const battle = new BattleState(game, 'slime', { pageId: 1, flag: 'test:guardian' });
+        battle.enter();
+        const action = actionOf(battle)!;
+        for (const foe of action.arena.foes) {
+            foe.x = action.arena.hero.x + 1;
+            foe.y = action.arena.hero.y;
+            foe.timer = 99;
+        }
+        for (let i = 0; i < 200 && !action.finished; i++) {
+            action.update(500, { ...NO_INPUT, attack: true });
+        }
+        expect(action.finished).toBe(true);
+        expect(game.story.pages).toContain(1);
+        expect(game.story.flags).toContain('test:guardian');
+    });
+
+    it('uses the same campaign reward path for field victories', () => {
+        const battle = new BattleState(game, 'slime', { pageId: 1, flag: 'test:field' });
+        const music = vi.spyOn(game.audio, 'playMusic').mockImplementation(() => {});
+        const refresh = vi.spyOn(game, 'refreshCurrentMap').mockImplementation(() => {});
+        battle.getTextBubble().nudgeConversation();
+        const field = battle.startFieldBattle();
+        let dead = false;
+        for (let i = 0; i < 200 && !dead; i++) dead = field.strikeLeader(1).dead;
+        expect(dead).toBe(true);
+        field.victory();
+        expect(game.story.pages).toContain(1);
+        expect(game.story.flags).toContain('test:field');
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(battle.getTextBubble().isDone()).toBe(false);
+        battle.getTextBubble().nudgeConversation();
+        expect(music).toHaveBeenCalledWith('victory');
+    });
+
     it('keeps duels classic', () => {
         const battle = new BattleState(game, 'slime', { arena: { opponent: 'X' } as never });
         expect(actionOf(battle)).toBeUndefined();

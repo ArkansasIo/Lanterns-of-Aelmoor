@@ -1,6 +1,7 @@
 import { GUEST, REALMS, inScope } from './aelmoor/accounts';
 import { ETERNAL_REALM, isSeasonalRealm, mergeStash, seasonEnded } from './aelmoor/seasonRealms';
 import { seasonKey } from './systems/seasons';
+import { createCombatSettings } from './systems/combat';
 import { Direction } from './Direction';
 import { ExtSave } from './systems/ExtSave';
 import { StoryState, createStoryState } from './aelmoor/story';
@@ -153,7 +154,7 @@ export const createNewAdventureLog = (): AdventureLog => {
             tantegelCastle: createEmptyMapState(),
         },
         savedGwaelin: false,
-        story: createStoryState(),
+        story: { ...createStoryState(), combat: { ...createCombatSettings(), mode: 'action' } },
     };
 };
 

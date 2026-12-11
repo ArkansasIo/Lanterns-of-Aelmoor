@@ -259,6 +259,9 @@ export class PartyMember extends RoamingEntity {
     }
 
     private possiblyStartRandomEncounter() {
+        if (this.game.hasFieldBattle()) {
+            return;
+        }
         // a freshly resurrected hero gets a few safe steps
         if (typeof this.game.consumeGraceStep === 'function' && this.game.consumeGraceStep()) {
             return;
