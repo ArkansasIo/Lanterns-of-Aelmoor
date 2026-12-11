@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "questline": [
+    {
+      "id": "prologue-ember-codex",
+      "title": "The Last Working Lantern",
+      "region": "elderwood",
+      "giver": "The Elder",
+      "objectives": [
+        "Speak with the Elder in Elderwood Village.",
+        "Learn that the sun has failed over Duskmoor.",
+        "Enter the Goblin Warren and defeat King Gruk.",
+        "Recover Ember Codex page I."
+      ],
+      "completion": "Unlock the road beyond Elderwood and record page I in the Codex."
+    },
+    {
+      "id": "codex-ii",
+      "title": "The Drowned Page",
+      "region": "hollowmere",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Drowned Shrine.",
+        "Defeat Grandma Silt.",
+        "Recover Ember Codex page II."
+      ],
+      "completion": "Record page II and unlock the next campaign region."
+    },
+    {
+      "id": "codex-iii",
+      "title": "Thorns of the Pact",
+      "region": "thornwood",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Briar Hollow.",
+        "Defeat The Briarqueen.",
+        "Recover Ember Codex page III."
+      ],
+      "completion": "Record page III and unlock the next campaign region."
+    },
+    {
+      "id": "codex-iv",
+      "title": "Oath Beneath Stone",
+      "region": "greypeak-pass",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Stonekin Deep.",
+        "Defeat Khalvorn.",
+        "Recover Ember Codex page IV."
+      ],
+      "completion": "Record page IV and unlock the next campaign region."
+    },
+    {
+      "id": "codex-v",
+      "title": "The Buried Sun",
+      "region": "sandspire",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Bone Crypt.",
+        "Defeat The Dune Devourer.",
+        "Recover Ember Codex page V."
+      ],
+      "completion": "Record page V and unlock the next campaign region."
+    },
+    {
+      "id": "codex-vi",
+      "title": "Wreckers of the Light",
+      "region": "saltreach-coast",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Wreckers' Cove.",
+        "Defeat Captain Verra.",
+        "Recover Ember Codex page VI."
+      ],
+      "completion": "Record page VI and unlock the next campaign region."
+    },
+    {
+      "id": "codex-vii",
+      "title": "A Forge Without Dawn",
+      "region": "emberwaste",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Molten Forge.",
+        "Defeat Pyrrhax.",
+        "Recover Ember Codex page VII."
+      ],
+      "completion": "Record page VII and unlock the next campaign region."
+    },
+    {
+      "id": "codex-viii",
+      "title": "The Rimebound Crown",
+      "region": "frostmarch",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Rime Palace.",
+        "Defeat Isvara.",
+        "Recover Ember Codex page VIII."
+      ],
+      "completion": "Record page VIII and unlock the next campaign region."
+    },
+    {
+      "id": "codex-ix",
+      "title": "The Idol's Memory",
+      "region": "verdant-deep",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Idol Temple.",
+        "Defeat The Old Idol.",
+        "Recover Ember Codex page IX."
+      ],
+      "completion": "Record page IX and unlock the next campaign region."
+    },
+    {
+      "id": "codex-x",
+      "title": "Kings Without Rest",
+      "region": "ashen-barrows",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Kings' Barrow.",
+        "Defeat Vael Morrow.",
+        "Recover Ember Codex page X."
+      ],
+      "completion": "Record page X and unlock the next campaign region."
+    },
+    {
+      "id": "codex-xi",
+      "title": "The Page of Mirrors",
+      "region": "silverhaven",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Crystal Vault.",
+        "Defeat Lady Serrin.",
+        "Recover Ember Codex page XI."
+      ],
+      "completion": "Record page XI and unlock the next campaign region."
+    },
+    {
+      "id": "codex-xii",
+      "title": "The Last Light",
+      "region": "duskmoor",
+      "giver": "Regional scout or town elder",
+      "objectives": [
+        "Reach Dusk Citadel.",
+        "Defeat The Dusk King.",
+        "Recover Ember Codex page XII."
+      ],
+      "completion": "Record page XII and unlock the next campaign region."
+    }
+  ],
+  "globalGates": [
+    {
+      "id": "dusk-bridge",
+      "condition": "codexPages >= 11",
+      "targetRegion": "duskmoor",
+      "message": "The Dusk Bridge answers to the eleven recovered pages."
+    },
+    {
+      "id": "final-ending",
+      "condition": "duskKingDefeated === true",
+      "message": "The twelfth page restores the Ember Codex and begins the ending."
+    }
+  ],
+  "implementationNotes": [
+    "Persist a quest flag for each recovered page.",
+    "Award a Codex page only after its regional tyrant is defeated.",
+    "Ensure each dungeon has a safe exit and return route.",
+    "Show a clear message when a campaign gate is locked."
+  ]
+}
