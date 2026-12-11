@@ -9,7 +9,7 @@
 An original fantasy adventure about a failing sun, a scattered codex, and the long road across
 Aelmoor.
 
-[**Play in your browser**](https://arkansasio.github.io/Go-quest-/) ·
+[**Play in your browser**](https://arkansasio.github.io/Lanterns-of-Aelmoor/) ·
 [Game Design](docs/GDD.md) ·
 [Documentation](docs/README.md)
 
