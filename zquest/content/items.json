@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "equipmentSlots": [
+    "weapon",
+    "shield",
+    "head",
+    "body",
+    "accessory"
+  ],
+  "startingLoadout": [
+    {
+      "id": "lantern-pact-blade",
+      "name": "Pact-Worn Blade",
+      "type": "weapon",
+      "description": "A dependable blade carried by new members of the Lantern Pact."
+    },
+    {
+      "id": "travelers-buckler",
+      "name": "Traveller's Buckler",
+      "type": "shield",
+      "description": "A light shield for learning to block and recover."
+    },
+    {
+      "id": "patched-road-coat",
+      "name": "Roadworn Coat",
+      "type": "body",
+      "description": "Practical clothing for the road beyond Elderwood."
+    },
+    {
+      "id": "last-light-lantern",
+      "name": "Last-Light Lantern",
+      "type": "quest",
+      "description": "The player's story lantern; a symbol of hope and a campaign key item."
+    }
+  ],
+  "consumables": [
+    {
+      "id": "small-tonic",
+      "name": "Small Healing Tonic",
+      "effect": "Restore a modest amount of health.",
+      "stackable": true
+    },
+    {
+      "id": "ember-salve",
+      "name": "Ember Salve",
+      "effect": "Remove a burn effect and restore a small amount of health.",
+      "stackable": true
+    }
+  ],
+  "campaignRelics": [
+    {
+      "id": "ember-codex-page",
+      "name": "Ember Codex Page",
+      "type": "quest",
+      "stackable": true,
+      "quantity": 12,
+      "description": "One of twelve pages recovered from the regional tyrants."
+    }
+  ],
+  "lootRules": [
+    "Bosses award their matching Codex page exactly once per campaign save.",
+    "Use region-appropriate equipment tiers and clear item descriptions.",
+    "Keep quest relics separate from ordinary consumables.",
+    "Do not place unrecoverable key items behind optional one-way exits."
+  ]
+}
