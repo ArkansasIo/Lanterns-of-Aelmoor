@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "game": {
+    "title": "Lanterns of Aelmoor",
+    "subtitle": "Twelve pages. Twelve tyrants. One light left.",
+    "genre": "fantasy-action-adventure",
+    "engine": "ZQuest Classic",
+    "tileSize": 16,
+    "startingRegion": "elderwood",
+    "campaignGoal": "Recover all twelve pages of the Ember Codex and defeat the Dusk King."
+  },
+  "campaign": {
+    "codexName": "Ember Codex",
+    "totalPages": 12,
+    "bridgeUnlockPages": 11,
+    "finalRegion": "duskmoor",
+    "openingTown": "Elderwood Village",
+    "openingNpc": "The Elder"
+  },
+  "regions": [
+    {
+      "id": "elderwood",
+      "name": "Elderwood",
+      "biome": "forest",
+      "levelRange": {
+        "min": 1,
+        "max": 5
+      },
+      "town": "Elderwood Village",
+      "dungeon": "Goblin Warren",
+      "boss": "King Gruk",
+      "codexPage": "I",
+      "frontier": "Lanternroot Glade"
+    },
+    {
+      "id": "hollowmere",
+      "name": "Hollowmere",
+      "biome": "swamp",
+      "levelRange": {
+        "min": 3,
+        "max": 8
+      },
+      "town": "Fenwick",
+      "dungeon": "Drowned Shrine",
+      "boss": "Grandma Silt",
+      "codexPage": "II",
+      "frontier": "Siltsong Fen"
+    },
+    {
+      "id": "thornwood",
+      "name": "Thornwood",
+      "biome": "forest",
+      "levelRange": {
+        "min": 6,
+        "max": 10
+      },
+      "town": "Briarwick",
+      "dungeon": "Briar Hollow",
+      "boss": "The Briarqueen",
+      "codexPage": "III",
+      "frontier": "Thornbound Gardens"
+    },
+    {
+      "id": "greypeak-pass",
+      "name": "Greypeak Pass",
+      "biome": "mountain",
+      "levelRange": {
+        "min": 8,
+        "max": 12
+      },
+      "town": "Stonekin Hold",
+      "dungeon": "Stonekin Deep",
+      "boss": "Khalvorn",
+      "codexPage": "IV",
+      "frontier": "Oathbreaker Heights"
+    },
+    {
+      "id": "sandspire",
+      "name": "Sandspire",
+      "biome": "desert",
+      "levelRange": {
+        "min": 10,
+        "max": 14
+      },
+      "town": "Kolvane Oasis",
+      "dungeon": "Bone Crypt",
+      "boss": "The Dune Devourer",
+      "codexPage": "V",
+      "frontier": "Buried Sun Reach"
+    },
+    {
+      "id": "saltreach-coast",
+      "name": "Saltreach Coast",
+      "biome": "coast",
+      "levelRange": {
+        "min": 12,
+        "max": 16
+      },
+      "town": "Saltreach Port",
+      "dungeon": "Wreckers' Cove",
+      "boss": "Captain Verra",
+      "codexPage": "VI",
+      "frontier": "Falselight Shore"
+    },
+    {
+      "id": "emberwaste",
+      "name": "Emberwaste",
+      "biome": "volcanic",
+      "levelRange": {
+        "min": 14,
+        "max": 18
+      },
+      "town": "Cinderhold",
+      "dungeon": "Molten Forge",
+      "boss": "Pyrrhax",
+      "codexPage": "VII",
+      "frontier": "Cinder Oathfields"
+    },
+    {
+      "id": "frostmarch",
+      "name": "Frostmarch",
+      "biome": "tundra",
+      "levelRange": {
+        "min": 16,
+        "max": 20
+      },
+      "town": "Rimehollow",
+      "dungeon": "Rime Palace",
+      "boss": "Isvara",
+      "codexPage": "VIII",
+      "frontier": "Rimebound March"
+    },
+    {
+      "id": "verdant-deep",
+      "name": "Verdant Deep",
+      "biome": "jungle",
+      "levelRange": {
+        "min": 18,
+        "max": 22
+      },
+      "town": "Tangleroot",
+      "dungeon": "Idol Temple",
+      "boss": "The Old Idol",
+      "codexPage": "IX",
+      "frontier": "Rootwhisper Wilds"
+    },
+    {
+      "id": "ashen-barrows",
+      "name": "Ashen Barrows",
+      "biome": "blight",
+      "levelRange": {
+        "min": 20,
+        "max": 24
+      },
+      "town": "Barrowgate",
+      "dungeon": "Kings' Barrow",
+      "boss": "Vael Morrow",
+      "codexPage": "X",
+      "frontier": "Mourner Oathlands"
+    },
+    {
+      "id": "silverhaven",
+      "name": "Silverhaven",
+      "biome": "crystal",
+      "levelRange": {
+        "min": 22,
+        "max": 26
+      },
+      "town": "Silverhaven City",
+      "dungeon": "Crystal Vault",
+      "boss": "Lady Serrin",
+      "codexPage": "XI",
+      "frontier": "Mirrorfall Reach"
+    },
+    {
+      "id": "duskmoor",
+      "name": "Duskmoor",
+      "biome": "dusk",
+      "levelRange": {
+        "min": 25,
+        "max": 30
+      },
+      "town": "Last Light Camp",
+      "dungeon": "Dusk Citadel",
+      "boss": "The Dusk King",
+      "codexPage": "XII",
+      "frontier": "Lastlight Approach"
+    }
+  ],
+  "mapAuthoring": {
+    "overworldScreens": "Recreate the existing browser overworld as native ZQuest screens; preserve region adjacency and gated routes.",
+    "towns": "Create one hub per named town with inn, item shop, Lantern Keeper, and region NPCs.",
+    "dungeons": "Create multi-screen dungeons with keys, locked doors, treasure rooms, and boss arenas.",
+    "progression": "Gate the Dusk Bridge until eleven Codex pages are recovered; the Dusk King awards page XII."
+  }
+}
